@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Votação Família Cambuta — Natal</title>
+<meta name="claude:search" content="Site de votação de Natal da Família Cambuta. Cada pessoa cria conta com nome de utilizador e senha, vota em categorias com candidatos e fotos, e desfaz votos. Os resultados ficam em segredo até o criador revelar, com modo apresentação em tela cheia do último ao primeiro lugar, com confetes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b1110;--card:#111916;--in:#1a2520;--tx:#f1f5f2;--mu:#9aa8a0;--bd:#26332d;--r:#dc2626;--g:#16a34a;--au:#facc15;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{--bg:#f6f4ef;--card:#fff;--in:#efece4;--tx:#1c1f1d;--mu:#5f6b64;--bd:#e0dccf;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Inter,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0}.mu{color:var(--mu);font-size:13px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.hero{background:linear-gradient(135deg,#3a0d0d,#143320 60%,#0b1110);color:#fff;border:1px solid #facc1544;border-radius:22px;padding:26px;margin-bottom:16px}
+input,button,select{font:inherit}
+input[type=text],input[type=password],input[type=number]{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--in);color:var(--tx)}
+.btn{cursor:pointer;border:1px solid var(--bd);background:var(--in);color:var(--tx);padding:9px 14px;border-radius:12px;font-weight:600}
+.btn.p{background:linear-gradient(90deg,var(--r),var(--g));color:#fff;border:0}
+.btn.au{background:var(--au);color:#1c1917;border:0;font-weight:800}
+.btn.sm{padding:5px 10px;font-size:12px}.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
+.tabs .btn.on{background:var(--r);color:#fff;border-color:var(--r)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--bd);padding:10px 16px}
+header.top>div{max-width:1000px;margin:auto}
+.opt{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--bd);border-radius:14px;margin-top:8px;background:var(--in)}
+.opt.me{border-color:var(--g);background:#16a34a22}
+.opt .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #facc1566;flex:none}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;background:#dc262633}
+.tag.pub{background:#16a34a33}
+.bar{height:11px;border-radius:9px;background:var(--in);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--g)}.bar i.l{background:linear-gradient(90deg,var(--au),var(--r))}
+.err{color:#f87171;font-size:13px;margin:8px 0}
+#gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;background:linear-gradient(135deg,#2a0a0a,#132a18 60%,#0b1110)}
+#gate .card{width:100%;max-width:400px;margin:0}
+#pres{position:fixed;inset:0;z-index:100;overflow:auto;color:#fff;display:flex;flex-direction:column;background:radial-gradient(circle at top right,#dc262647,transparent 45%),radial-gradient(circle at bottom left,#16a34a42,transparent 45%),#0b1110}
+#pbody{flex:1;max-width:760px;width:100%;margin:auto;padding:24px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.big{font-size:clamp(26px,5vw,46px);font-weight:900}
+.chip{padding:3px 12px;border-radius:99px;background:#ffffff1a;border:1px solid #facc1555;color:var(--au);font-size:12px;font-weight:700}
+.prog{width:100%;height:8px;border-radius:9px;background:#ffffff1f;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--r),var(--au),var(--g));transition:width .5s}
+.pc{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px 16px;border-radius:20px;background:#ffffff1a;border:1px solid #ffffff26;animation:rv .6s cubic-bezier(.16,1,.3,1)}
+.pc.champ{border-color:var(--au);background:linear-gradient(90deg,#facc1533,#dc262633,#16a34a33);animation:rv .6s,glow 2.4s infinite}
+.pc .av{width:56px;height:56px}.pc.champ .av{width:70px;height:70px;border-color:var(--au)}
+@keyframes rv{from{opacity:0;transform:translateY(34px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes glow{50%{box-shadow:0 0 45px #facc1599}}
+.pbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #ffffff1f}
+.pbar.b{border:0;border-top:1px solid #ffffff1f;background:#0003}
+.snow{position:fixed;top:-20px;color:#fff;pointer-events:none;z-index:5;animation:sf linear infinite}
+@keyframes sf{0%{transform:translateY(-10vh);opacity:0}10%,90%{opacity:.7}100%{transform:translateY(105vh) translateX(25px);opacity:0}}
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:120;pointer-events:none;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+#toast{position:fixed;bottom:16px;right:16px;left:16px;max-width:360px;margin-left:auto;z-index:150;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#toast div{padding:10px 14px;border-radius:14px;background:var(--g);color:#fff;font-weight:600;box-shadow:0 6px 20px #0006}#toast .err2{background:var(--r)}
+</style>
+</head>
+<body>
+<div id="snow"></div><div id="toast"></div>
+
+<div id="gate">
+ <div class="card">
+  <div style="text-align:center;margin-bottom:12px"><div style="font-size:40px">🎄</div><h1 style="font-size:23px">Votação Família Cambuta</h1><p class="mu">🎅 Edição de Natal — entra com o teu nome de utilizador</p></div>
+  <div class="row" style="margin-bottom:12px"><button class="btn on" data-a="authtab" data-m="login" id="t-login" style="flex:1">Entrar</button><button class="btn" data-a="authtab" data-m="reg" id="t-reg" style="flex:1">Criar Conta</button></div>
+  <form id="auth" class="row" style="flex-direction:column;align-items:stretch">
+   <input type="text" id="au" placeholder="Nome de utilizador (ex.: joao)" autocomplete="username" required>
+   <input type="password" id="ap" placeholder="Senha" autocomplete="current-password" required>
+   <input type="password" id="ap2" placeholder="Repete a senha" hidden>
+   <div class="err" id="aerr" hidden></div>
+   <button class="btn p" id="asub">Entrar na Votação</button>
+  </form>
+  <button class="btn" data-a="demo" style="width:100%;margin-top:10px">🎁 Entrar como Convidado (@demo)</button>
+  <p class="mu" id="dbnote" style="margin-top:10px"></p>
+ </div>
+</div>
+
+<div id="app" hidden>
+ <header class="top"><div class="row sp">
+  <b style="font-size:18px">🎄 Família Cambuta</b>
+  <div class="row"><button class="btn sm au" data-a="pres" data-i="0">🎬 Apresentar</button><button class="btn sm" data-a="theme">🌓</button><span id="who" class="mu"></span><button class="btn sm" data-a="logout">Sair</button></div>
+ </div></header>
+ <main class="wrap">
+  <div class="tabs"><button class="btn" data-a="tab" data-t="vote" id="n-vote">Votar</button><button class="btn" data-a="tab" data-t="show" id="n-show">Mostrar</button><button class="btn" data-a="tab" data-t="manage" id="n-manage">Criar / Gerir</button></div>
+
+  <section id="s-vote"><div class="hero"><h2 style="font-size:26px">Vota nas categorias de Natal 🎄</h2><p style="color:#dbe5df">Cada pessoa pode votar e desfazer os seus votos. Os resultados ficam <b style="color:var(--au)">em segredo</b> até o criador da categoria os revelar.</p></div><div class="grid" id="vote-list"></div></section>
+
+  <section id="s-show" hidden><h2 style="margin-bottom:12px">Revelar Resultados 🎁</h2><div id="show-list"></div></section>
+
+  <section id="s-manage" hidden>
+   <form class="card" id="catform">
+    <h2>Criar nova categoria</h2><p class="mu">Toda categoria nasce em segredo. Podes pôr foto nos candidatos.</p>
+    <div class="grid" style="margin:12px 0"><div><label class="mu">Título</label><input type="text" id="ct" required placeholder="Ex.: Melhor Prato da Ceia"></div><div><label class="mu">Descrição (opcional)</label><input type="text" id="cd" placeholder="Quem arrasou na cozinha?"></div></div>
+    <div class="row" style="margin-bottom:12px"><div><label class="mu">Votos máx. por pessoa</label><input type="number" id="cm" min="1" max="20" value="1" style="width:110px"></div><label class="row"><input type="checkbox" id="cr"> Permitir repetir a mesma opção</label></div>
+    <div class="row sp"><b class="mu">CANDIDATOS</b><button type="button" class="btn sm" data-a="addopt">+ Candidato</button></div>
+    <div id="opts"></div>
+    <button class="btn p" style="margin-top:14px">Criar categoria em segredo</button>
+   </form>
+   <h3 style="margin-bottom:10px">Categorias criadas</h3><div id="manage-list"></div>
+  </section>
+ </main>
+</div>
+
+<div id="pres" hidden>
+ <div class="pbar"><b>🎄 Modo Apresentação</b><div class="row"><span class="chip" id="pcount"></span><button class="btn sm" data-a="pclose">Fechar (Esc)</button></div></div>
+ <div id="pbody"></div>
+ <div class="pbar b"><button class="btn" data-a="pprev">← Anterior</button><div class="row" id="pctl"></div><button class="btn" data-a="pnext">Próxima →</button></div>
+</div>
+
+<script type="module">
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okImg=u=>/^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/.test(u||'')?u:'';
+const ini=n=>(String(n||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]||'').join('').toUpperCase()||'?');
+const avatar=n=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dc2626"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs><rect width="120" height="120" rx="60" fill="url(#g)"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Arial" font-size="44" font-weight="800">${esc(ini(n))}</text></svg>`);
+const img=o=>okImg(o.image)||avatar(o.name);
+function toast(m,bad){const t=document.createElement('div');if(bad)t.className='err2';t.textContent=m;$('#toast').append(t);setTimeout(()=>t.remove(),3200);}
+
+// ---------- Base de dados (Supabase, via API REST) ----------
+const SB='https://jnuupxabddcffcddfniz.supabase.co/rest/v1',KEY='sb_publishable_kfJGfRDgoLPvKy2JN9xvDw_vFLyYrtP';
+let db=true,users={},rawCats=[],votesBy={},cats=[],me=null,tab='vote',draft=[],pi=0,pn=0,timer=null,pend=0,last='';
+try{me=sessionStorage.getItem('cambuta_me')||null;}catch(e){}
+async function api(path,opt={}){
+  const r=await fetch(SB+path,{...opt,headers:{apikey:KEY,'Content-Type':'application/json',...(opt.headers||{})}});
+  const t=await r.text();
+  if(!r.ok)throw new Error(t||('HTTP '+r.status));
+  return t?JSON.parse(t):null;
+}
+const up=(t,row)=>api('/'+t,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});
+const W=async p=>{pend++;try{await p;}catch(e){toast('Erro ao guardar: '+(e.message||e),true);}finally{pend--;}};
+const hash=async(u,p)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cambuta:'+u+':'+p)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+function merge(){
+  cats=rawCats.map(c=>({...c,votes:Object.entries(votesBy).flatMap(([u,l])=>l.filter(v=>v.c===c.id).map(v=>({u,o:v.o})))})).sort((a,b)=>(b.at||0)-(a.at||0));
+  render();
+}
+async function pull(){
+  const [u,c,v]=await Promise.all([api('/users?select=*'),api('/cats?select=*'),api('/votes?select=*')]);
+  if(pend>0)return;
+  const sig=JSON.stringify([u,c,v]);if(sig===last)return;last=sig;
+  users={};u.forEach(r=>users[r.username]=r);
+  rawCats=c.map(r=>({...r.data,id:r.id}));
+  votesBy={};v.forEach(r=>votesBy[r.username]=r.list||[]);
+  merge();
+}
+async function initDb(){
+  try{await pull();setInterval(()=>pull().catch(()=>{}),4000);$('#dbnote').textContent='';}
+  catch(e){db=false;$('#dbnote').textContent='⚠ Sem ligação à base de dados (as tabelas users, cats e votes existem?): '+String(e.message||e).slice(0,160);}
+}
+const saveUser=async(u,p)=>{const d={username:u,hash:await hash(u,p),at:Date.now()};users[u]=d;if(db)await W(up('users',d));};
+const saveCat=c=>{const {votes,...d}=c;const i=rawCats.findIndex(x=>x.id===c.id);i<0?rawCats.push(d):rawCats[i]=d;merge();if(db)return W(up('cats',{id:c.id,data:d}));};
+const delCat=id=>{rawCats=rawCats.filter(c=>c.id!==id);merge();if(db)return W(api('/cats?id=eq.'+encodeURIComponent(id),{method:'DELETE'}));};
+const saveVotes=(u,l)=>{votesBy[u]=l;merge();if(db)return W(up('votes',{username:u,list:l}));};
+
+// ---------- Autenticação ----------
+let mode='login';
+function setMode(m){mode=m;$('#t-login').classList.toggle('on',m==='login');$('#t-reg').classList.toggle('on',m==='reg');$('#ap2').hidden=m==='login';$('#asub').textContent=m==='login'?'Entrar na Votação':'Criar Conta e Entrar';$('#aerr').hidden=true;}
+function enter(u){me=u;try{sessionStorage.setItem('cambuta_me',u);}catch(e){}applyUI();toast('Bem-vindo(a), @'+u+'! 🎄');}
+$('#auth').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const u=$('#au').value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g,''),p=$('#ap').value,er=$('#aerr');
+  const fail=m=>{er.textContent=m;er.hidden=false;};er.hidden=true;
+  if(u.length<2)return fail('Usa um nome com pelo menos 2 caracteres (letras, números, . _ -).');
+  if(p.length<3)return fail('A senha precisa de pelo menos 3 caracteres.');
+  if(mode==='reg'){
+    if(p!==$('#ap2').value)return fail('As senhas não coincidem.');
+    if(users[u])return fail('Esse nome de utilizador já existe.');
+    await saveUser(u,p);return enter(u);
+  }
+  if(!users[u]||users[u].hash!==await hash(u,p))return fail('Utilizador ou senha incorretos.');
+  enter(u);
+});
+async function demo(){if(!users.demo)await saveUser('demo','123');enter('demo');}
+function logout(){me=null;try{sessionStorage.removeItem('cambuta_me');}catch(e){}pclose();applyUI();}
+function applyUI(){$('#gate').hidden=!!me;$('#app').hidden=!me;if(me){$('#who').textContent='@'+me;setTab(tab);}}
+function setTab(t){tab=t;['vote','show','manage'].forEach(x=>{$('#s-'+x).hidden=x!==t;$('#n-'+x).classList.toggle('on',x===t);});render();}
+
+// ---------- Votos ----------
+const mine=c=>c.votes.filter(v=>v.u===me);
+function vote(cid,oid){
+  const c=cats.find(x=>x.id===cid);if(!c)return;const mv=mine(c);
+  if(mv.length>=c.max)return toast('Já usaste os teus '+c.max+' voto(s) nesta categoria.',true);
+  if(!c.rep&&mv.some(v=>v.o===oid))return toast('Já votaste nesta opção.');
+  saveVotes(me,[...(votesBy[me]||[]),{c:cid,o:oid}]);toast('Voto registado em segredo! 🎄');
+}
+function unvote(cid,oid){
+  const l=[...(votesBy[me]||[])],i=l.findIndex(v=>v.c===cid&&v.o===oid);if(i<0)return;
+  l.splice(i,1);saveVotes(me,l);toast('Voto removido.');
+}
+function secret(id){
+  const c=cats.find(x=>x.id===id);if(!c)return;
+  if(c.by!==me)return toast('Só @'+c.by+' pode revelar ou ocultar esta categoria.',true);
+  saveCat({...c,secret:!c.secret});toast(c.secret?'Resultados revelados! 🎉':'Resultados em segredo.');
+}
+function del(id){const c=cats.find(x=>x.id===id);if(!c)return;if(c.by!==me)return toast('Só @'+c.by+' pode excluir.',true);delCat(id);toast('Categoria excluída.');}
+function rank(c){const total=c.votes.length;const list=c.options.map(o=>{const n=c.votes.filter(v=>v.o===o.id).length;return{...o,n,pct:total?Math.round(n/total*100):0};}).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));return{list,total};}
+
+// ---------- Criar categoria ----------
+function resetDraft(){draft=[{name:'',image:''},{name:'',image:''}];renderDraft();}
+function renderDraft(){
+  $('#opts').innerHTML=draft.map((o,i)=>`<div class="opt"><img class="av" src="${esc(img(o))}" alt=""><input type="text" data-i="${i}" data-f="name" value="${esc(o.name)}" placeholder="Candidato ${i+1}"><input type="text" data-i="${i}" data-f="url" value="${o.image.startsWith('https')?esc(o.image):''}" placeholder="URL da foto (opc.)"><label class="btn sm">📷<input type="file" accept="image/*" data-i="${i}" hidden></label><button type="button" class="btn sm" data-a="rmopt" data-i="${i}">✕</button></div>`).join('');
+}
+$('#opts').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(t.dataset.f==='name')draft[i].name=t.value;if(t.dataset.f==='url')draft[i].image=t.value.trim();});
+$('#opts').addEventListener('change',e=>{
+  const t=e.target;if(t.type!=='file'||!t.files[0])return;const i=+t.dataset.i,r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,160/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);draft[i].image=cv.toDataURL('image/jpeg',.7);renderDraft();};im.src=r.result;};
+  r.readAsDataURL(t.files[0]);
+});
+$('#catform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const options=draft.map((o,i)=>({id:'o'+Date.now().toString(36)+i,name:o.name.trim(),image:okImg(o.image)})).filter(o=>o.name);
+  const title=$('#ct').value.trim();
+  if(!title||options.length<2)return toast('Põe um título e pelo menos 2 candidatos.',true);
+  await saveCat({id:'c'+Date.now().toString(36),title,desc:$('#cd').value.trim(),by:me,secret:true,max:Math.max(1,parseInt($('#cm').value,10)||1),rep:$('#cr').checked,at:Date.now(),options});
+  e.target.reset();$('#cm').value=1;resetDraft();toast('Categoria criada em segredo! 🎄');setTab('vote');
+});
+
+// ---------- Renderização ----------
+function render(){
+  if(!me)return;
+  $('#vote-list').innerHTML=cats.length?cats.map(c=>{
+    const mv=mine(c),full=mv.length>=c.max;
+    return `<article class="card"><div class="row sp"><div><span class="tag ${c.secret?'':'pub'}">${c.secret?'🔒 Em segredo':'👁 Público'}</span> <span class="mu">por @${esc(c.by)}</span><h3 style="margin-top:6px">${esc(c.title)}</h3>${c.desc?`<p class="mu">${esc(c.desc)}</p>`:''}</div><span class="tag pub">${mv.length}/${c.max} voto(s)</span></div>`+
+    c.options.map(o=>{const k=mv.filter(v=>v.o===o.id).length,can=!full&&(c.rep||!k);
+      return `<div class="opt ${k?'me':''}"><img class="av" src="${esc(img(o))}" alt=""><div class="nm">${esc(o.name)}<div class="mu">${k?'O teu voto: '+k+'×':'À espera do teu voto'}</div></div>${k?`<button class="btn sm" data-a="unvote" data-c="${esc(c.id)}" data-o="${esc(o.id)}">Desfazer</button>`:''}<button class="btn sm p" ${can?'':'disabled'} data-a="vote" data-c="${esc(c.id)}" data-o="${esc(o.id)}">Votar</button></div>`;}).join('')+`</article>`;
+  }).join(''):'<div class="card mu">Ainda não há categorias. Vai a <b>Criar / Gerir</b>.</div>';
+
+  $('#show-list').innerHTML=cats.length?cats.map((c,i)=>{
+    const mineC=c.by===me,{list,total}=rank(c);
+    if(c.secret)return `<div class="card row sp" style="border-style:dashed"><div><span class="tag">🔒 Resultados em segredo</span><h3 style="margin-top:6px">${esc(c.title)}</h3><p class="mu">Ocultos até @${esc(c.by)} revelar.</p></div>${mineC?`<button class="btn p" data-a="secret" data-c="${esc(c.id)}">🔓 Revelar agora</button>`:`<span class="mu">À espera de @${esc(c.by)}</span>`}</div>`;
+    return `<div class="card"><div class="row sp"><div><span class="tag pub">👁 Público · ${total} voto(s)</span><h3 style="margin-top:6px">${esc(c.title)}</h3></div><div class="row"><button class="btn sm au" data-a="pres" data-i="${i}">🎬 Apresentar</button>${mineC?`<button class="btn sm" data-a="secret" data-c="${esc(c.id)}">🔒 Ocultar</button>`:''}</div></div>`+
+    list.map((o,p)=>`<div style="margin-top:12px"><div class="row sp"><span class="row"><b>${p===0&&o.n?'👑':(p+1)+'º'}</b><img class="av" style="width:36px;height:36px" src="${esc(img(o))}" alt=""><b>${esc(o.name)}</b></span><span class="mu">${o.n} voto(s) · ${o.pct}%</span></div><div class="bar"><i class="${p===0&&o.n?'l':''}" style="width:${o.pct}%"></i></div></div>`).join('')+`</div>`;
+  }).join(''):'<div class="card mu">Nada para mostrar ainda.</div>';
+
+  $('#manage-list').innerHTML=cats.map(c=>`<div class="card row sp" style="padding:12px"><div><b>${esc(c.title)}</b><div class="mu">por @${esc(c.by)} · máx. ${c.max} voto(s) · ${c.options.length} candidatos · ${c.secret?'Em segredo':'Público'}</div></div>${c.by===me?`<div class="row"><button class="btn sm" data-a="secret" data-c="${esc(c.id)}">${c.secret?'🔓 Revelar':'🔒 Segredo'}</button><button class="btn sm" data-a="del" data-c="${esc(c.id)}">Excluir</button></div>`:'<span class="mu">Só o criador edita</span>'}</div>`).join('');
+  if(!$('#pres').hidden)renderPres();
+}
+
+// ---------- Modo apresentação (do último ao 1º lugar) ----------
+function popen(i){if(!cats.length)return toast('Cria uma categoria antes de apresentar.',true);pi=Math.min(i,cats.length-1);pn=0;stopAuto();$('#pres').hidden=false;renderPres();}
+function pclose(){stopAuto();$('#pres').hidden=true;}
+function pgo(d){stopAuto();pi=(pi+d+cats.length)%cats.length;pn=0;renderPres();}
+function stopAuto(){if(timer){clearInterval(timer);timer=null;}}
+function reveal(){const c=cats[pi];if(!c||pn>=c.options.length)return;pn++;renderPres();if(pn===c.options.length){stopAuto();confetti();renderPres();}}
+function revealAll(){const c=cats[pi];stopAuto();pn=c.options.length;renderPres();confetti();}
+function auto(){if(timer){stopAuto();return renderPres();}const c=cats[pi];if(pn>=c.options.length)pn=0;reveal();timer=setInterval(reveal,1400);renderPres();}
+function renderPres(){
+  const c=cats[pi];if(!c)return pclose();
+  const {list,total}=rank(c),n=list.length,rev=[...list].reverse().slice(0,pn).reverse();
+  $('#pcount').textContent=(pi+1)+' / '+cats.length;
+  $('#pbody').innerHTML=`<span class="chip">🎄 ${total} voto(s) contabilizado(s)</span><h2 class="big">${esc(c.title)}</h2>${c.desc?`<p style="color:#cbd5d0">${esc(c.desc)}</p>`:''}<div class="prog"><i style="width:${n?pn/n*100:0}%"></i></div>`+
+  (rev.length?rev.map(it=>{const pos=list.indexOf(it)+1,ch=pos===1;
+    return `<div class="pc ${ch?'champ':''}"><div class="row" style="flex-wrap:nowrap;min-width:0"><b style="font-size:22px;width:44px;text-align:center">${ch?'👑':pos+'º'}</b><img class="av" src="${esc(img(it))}" alt=""><div style="min-width:0"><div class="mu" style="color:${ch?'var(--au)':'#cbd5d0'};font-weight:700">${ch?'CAMPEÃO(Ã) DE NATAL!':pos+'º LUGAR'}</div><div style="font-size:${ch?28:20}px;font-weight:900">${esc(it.name)}</div></div></div><div style="text-align:right"><div style="font-size:24px;font-weight:900;color:${ch?'var(--au)':'#fff'}">${it.pct}%</div><div class="mu">${it.n} voto(s)</div></div></div>`;}).join(''):
+  `<div class="pc" style="justify-content:center;text-align:center;flex-direction:column"><div style="font-size:44px">🎁</div><h3>Prontos para revelar?</h3><p class="mu">Do <b>${n}º lugar</b> até ao <b>1º (Campeão)</b>!</p></div>`);
+  $('#pctl').innerHTML=`<button class="btn au" data-a="reveal" ${pn>=n?'disabled':''}>Revelar próximo</button><button class="btn" data-a="auto">${timer?'⏸ Pausar':'▶ Auto'}</button><button class="btn" data-a="revall">Revelar tudo</button><button class="btn" data-a="reset">Reiniciar</button>`;
+}
+function confetti(){const cl=['#dc2626','#16a34a','#facc15','#fff','#ef4444','#22c55e'];for(let i=0;i<65;i++){const p=document.createElement('div');p.className='cf';p.style.left=Math.random()*100+'vw';p.style.background=cl[i%cl.length];p.style.animationDuration=2.2+Math.random()*2.5+'s';p.style.animationDelay=Math.random()*.4+'s';document.body.append(p);setTimeout(()=>p.remove(),5300);}}
+
+// ---------- Eventos ----------
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset;
+  ({authtab:()=>setMode(d.m),demo,logout,tab:()=>setTab(d.t),theme:()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';},
+   vote:()=>vote(d.c,d.o),unvote:()=>unvote(d.c,d.o),secret:()=>secret(d.c),del:()=>del(d.c),
+   addopt:()=>{draft.push({name:'',image:''});renderDraft();},rmopt:()=>{if(draft.length<=2)return toast('Mínimo de 2 candidatos.',true);draft.splice(+d.i,1);renderDraft();},
+   pres:()=>popen(+d.i),pclose,pprev:()=>pgo(-1),pnext:()=>pgo(1),reveal,revall:revealAll,auto,reset:()=>{stopAuto();pn=0;renderPres();}}[d.a]||(()=>{}))();
+});
+addEventListener('keydown',e=>{if($('#pres').hidden)return;if(e.key==='Escape')pclose();else if(e.key==='ArrowRight')pgo(1);else if(e.key==='ArrowLeft')pgo(-1);else if(e.key===' '){e.preventDefault();reveal();}});
+
+for(let i=0;i<22;i++){const s=document.createElement('span');s.className='snow';s.textContent=['❄','❅','•'][i%3];s.style.cssText=`left:${Math.random()*100}vw;font-size:${10+Math.random()*12}px;animation-duration:${8+Math.random()*10}s;animation-delay:${Math.random()*8}s`;$('#snow').append(s);}
+resetDraft();applyUI();
+await initDb();
+</script>
+</body>
+</html>
