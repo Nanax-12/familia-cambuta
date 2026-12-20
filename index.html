@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Votação Família Cambuta — Natal</title>
-<meta name="claude:search" content="Site de votação de Natal da Família Cambuta. Cada pessoa cria conta com nome de utilizador e senha, vota em categorias com candidatos e fotos, e desfaz votos. Os resultados ficam em segredo até o criador revelar, com modo apresentação em tela cheia do último ao primeiro lugar, com confetes.">
+<meta name="claude:search" content="Site de votação de Natal da Família Cambuta. Cada pessoa cria conta com nome de utilizador e senha, vota em categorias com candidatos e fotos, e desfaz votos. Os resultados ficam em segredo até o criador revelar, com modo apresentação em tela cheia apenas dos três melhores lugares, com confetes.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#0b1110;--card:#111916;--in:#1a2520;--tx:#f1f5f2;--mu:#9aa8a0;--bd:#26332d;--r:#dc2626;--g:#16a34a;--au:#facc15;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -193,7 +193,7 @@ function secret(id){
   saveCat({...c,secret:!c.secret});toast(c.secret?'Resultados revelados! 🎉':'Resultados em segredo.');
 }
 function del(id){const c=cats.find(x=>x.id===id);if(!c)return;if(c.by!==me)return toast('Só @'+c.by+' pode excluir.',true);delCat(id);toast('Categoria excluída.');}
-function rank(c){const total=c.votes.length;const list=c.options.map(o=>{const n=c.votes.filter(v=>v.o===o.id).length;return{...o,n,pct:total?Math.round(n/total*100):0};}).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));return{list,total};}
+function rank(c){const total=c.votes.length;const list=c.options.map(o=>{const n=c.votes.filter(v=>v.o===o.id).length;return{...o,n,pct:total?Math.round(n/total*100):0};}).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).slice(0,3);return{list,total};}
 
 // ---------- Criar categoria ----------
 function resetDraft(){draft=[{name:'',image:''},{name:'',image:''}];renderDraft();}
@@ -236,14 +236,14 @@ function render(){
   if(!$('#pres').hidden)renderPres();
 }
 
-// ---------- Modo apresentação (do último ao 1º lugar) ----------
+// ---------- Modo apresentação (do 3º ao 1º lugar) ----------
 function popen(i){if(!cats.length)return toast('Cria uma categoria antes de apresentar.',true);pi=Math.min(i,cats.length-1);pn=0;stopAuto();$('#pres').hidden=false;renderPres();}
 function pclose(){stopAuto();$('#pres').hidden=true;}
 function pgo(d){stopAuto();pi=(pi+d+cats.length)%cats.length;pn=0;renderPres();}
 function stopAuto(){if(timer){clearInterval(timer);timer=null;}}
-function reveal(){const c=cats[pi];if(!c||pn>=c.options.length)return;pn++;renderPres();if(pn===c.options.length){stopAuto();confetti();renderPres();}}
-function revealAll(){const c=cats[pi];stopAuto();pn=c.options.length;renderPres();confetti();}
-function auto(){if(timer){stopAuto();return renderPres();}const c=cats[pi];if(pn>=c.options.length)pn=0;reveal();timer=setInterval(reveal,1400);renderPres();}
+function reveal(){const c=cats[pi];if(!c)return;const n=rank(c).list.length;if(pn>=n)return;pn++;renderPres();if(pn===n){stopAuto();confetti();renderPres();}}
+function revealAll(){const c=cats[pi];if(!c)return;stopAuto();pn=rank(c).list.length;renderPres();confetti();}
+function auto(){if(timer){stopAuto();return renderPres();}const c=cats[pi];if(!c)return;const n=rank(c).list.length;if(pn>=n)pn=0;reveal();timer=setInterval(reveal,1400);renderPres();}
 function renderPres(){
   const c=cats[pi];if(!c)return pclose();
   const {list,total}=rank(c),n=list.length,rev=[...list].reverse().slice(0,pn).reverse();
@@ -251,7 +251,7 @@ function renderPres(){
   $('#pbody').innerHTML=`<span class="chip">🎄 ${total} voto(s) contabilizado(s)</span><h2 class="big">${esc(c.title)}</h2>${c.desc?`<p style="color:#cbd5d0">${esc(c.desc)}</p>`:''}<div class="prog"><i style="width:${n?pn/n*100:0}%"></i></div>`+
   (rev.length?rev.map(it=>{const pos=list.indexOf(it)+1,ch=pos===1;
     return `<div class="pc ${ch?'champ':''}"><div class="row" style="flex-wrap:nowrap;min-width:0"><b style="font-size:22px;width:44px;text-align:center">${ch?'👑':pos+'º'}</b><img class="av" src="${esc(img(it))}" alt=""><div style="min-width:0"><div class="mu" style="color:${ch?'var(--au)':'#cbd5d0'};font-weight:700">${ch?'CAMPEÃO(Ã) DE NATAL!':pos+'º LUGAR'}</div><div style="font-size:${ch?28:20}px;font-weight:900">${esc(it.name)}</div></div></div><div style="text-align:right"><div style="font-size:24px;font-weight:900;color:${ch?'var(--au)':'#fff'}">${it.pct}%</div><div class="mu">${it.n} voto(s)</div></div></div>`;}).join(''):
-  `<div class="pc" style="justify-content:center;text-align:center;flex-direction:column"><div style="font-size:44px">🎁</div><h3>Prontos para revelar?</h3><p class="mu">Do <b>${n}º lugar</b> até ao <b>1º (Campeão)</b>!</p></div>`);
+  `<div class="pc" style="justify-content:center;text-align:center;flex-direction:column"><div style="font-size:44px">🎁</div><h3>Prontos para revelar?</h3><p class="mu">Os <b>3 melhores lugares</b> serão apresentados do 3º ao 1º (Campeão).</p></div>`);
   $('#pctl').innerHTML=`<button class="btn au" data-a="reveal" ${pn>=n?'disabled':''}>Revelar próximo</button><button class="btn" data-a="auto">${timer?'⏸ Pausar':'▶ Auto'}</button><button class="btn" data-a="revall">Revelar tudo</button><button class="btn" data-a="reset">Reiniciar</button>`;
 }
 function confetti(){const cl=['#dc2626','#16a34a','#facc15','#fff','#ef4444','#22c55e'];for(let i=0;i<65;i++){const p=document.createElement('div');p.className='cf';p.style.left=Math.random()*100+'vw';p.style.background=cl[i%cl.length];p.style.animationDuration=2.2+Math.random()*2.5+'s';p.style.animationDelay=Math.random()*.4+'s';document.body.append(p);setTimeout(()=>p.remove(),5300);}}
