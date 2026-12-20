@@ -96,12 +96,12 @@ header.top>div{max-width:1000px;margin:auto}
 
   <section id="s-manage" hidden>
    <form class="card" id="catform">
-    <h2>Criar nova categoria</h2><p class="mu">Toda categoria nasce em segredo. Podes pôr foto nos candidatos.</p>
+    <h2 id="cform-title">Criar nova categoria</h2><p class="mu" id="cform-desc">Toda categoria nasce em segredo. Podes pôr foto nos candidatos.</p>
     <div class="grid" style="margin:12px 0"><div><label class="mu">Título</label><input type="text" id="ct" required placeholder="Ex.: Melhor Prato da Ceia"></div><div><label class="mu">Descrição (opcional)</label><input type="text" id="cd" placeholder="Quem arrasou na cozinha?"></div></div>
     <div class="row" style="margin-bottom:12px"><div><label class="mu">Votos máx. por pessoa</label><input type="number" id="cm" min="1" max="20" value="1" style="width:110px"></div><label class="row"><input type="checkbox" id="cr"> Permitir repetir a mesma opção</label></div>
     <div class="row sp"><b class="mu">CANDIDATOS</b><button type="button" class="btn sm" data-a="addopt">+ Candidato</button></div>
     <div id="opts"></div>
-    <button class="btn p" style="margin-top:14px">Criar categoria em segredo</button>
+    <div class="row" style="margin-top:14px"><button class="btn p" id="cform-submit">Criar categoria em segredo</button><button type="button" class="btn" id="cform-cancel" data-a="canceledit" hidden>Cancelar edição</button></div>
    </form>
    <h3 style="margin-bottom:10px">Categorias criadas</h3><div id="manage-list"></div>
   </section>
@@ -125,7 +125,7 @@ function toast(m,bad){const t=document.createElement('div');if(bad)t.className='
 
 // ---------- Base de dados (Supabase, via API REST) ----------
 const SB='https://jnuupxabddcffcddfniz.supabase.co/rest/v1',KEY='sb_publishable_kfJGfRDgoLPvKy2JN9xvDw_vFLyYrtP';
-let db=true,users={},rawCats=[],votesBy={},cats=[],me=null,tab='vote',draft=[],pi=0,pn=0,timer=null,pend=0,last='';
+let db=true,users={},rawCats=[],votesBy={},cats=[],me=null,tab='vote',draft=[],editingId=null,pi=0,pn=0,timer=null,pend=0,last='';
 try{me=sessionStorage.getItem('cambuta_me')||null;}catch(e){}
 async function api(path,opt={}){
   const r=await fetch(SB+path,{...opt,headers:{apikey:KEY,'Content-Type':'application/json',...(opt.headers||{})}});
@@ -203,6 +203,37 @@ function rank(c){const total=c.votes.length;const list=c.options.map(o=>{const n
 
 // ---------- Criar categoria ----------
 function resetDraft(){draft=[{name:'',image:''},{name:'',image:''}];renderDraft();}
+function cancelEdit(){
+  editingId=null;
+  $('#cform-title').textContent='Criar nova categoria';
+  $('#cform-desc').textContent='Toda categoria nasce em segredo. Podes pôr foto nos candidatos.';
+  $('#cform-submit').textContent='Criar categoria em segredo';
+  $('#cform-cancel').hidden=true;
+  $('#ct').value='';
+  $('#cd').value='';
+  $('#cm').value=1;
+  $('#cr').checked=false;
+  resetDraft();
+}
+function editCategory(id){
+  const c=cats.find(x=>x.id===id);
+  if(!c)return;
+  if(c.by!==me)return toast('Só o criador pode editar esta categoria.',true);
+  editingId=id;
+  $('#ct').value=c.title;
+  $('#cd').value=c.desc||'';
+  $('#cm').value=c.max||1;
+  $('#cr').checked=!!c.rep;
+  draft=(c.options||[]).map(o=>({id:o.id,name:o.name,image:o.image||''}));
+  if(draft.length<2)draft.push({name:'',image:''});
+  renderDraft();
+  $('#cform-title').textContent='Editar categoria';
+  $('#cform-desc').textContent='Atualiza os dados e guarda as alterações.';
+  $('#cform-submit').textContent='Guardar alterações';
+  $('#cform-cancel').hidden=false;
+  setTab('manage');
+  $('#catform').scrollIntoView({behavior:'smooth',block:'start'});
+}
 function renderDraft(){
   $('#opts').innerHTML=draft.map((o,i)=>`<div class="candidate-row"><label class="candidate-drop" data-drop="${i}"><img class="av" src="${esc(img(o))}" alt=""><span class="candidate-drop-copy">${o.name?`<b>${esc(o.name)}</b><span class="mu">Solta ou escolhe outra imagem</span>`:'Solta a imagem aqui ou clica para escolher'}</span><input type="file" accept="image/*" data-i="${i}"></label><button type="button" class="btn sm" data-a="rmopt" data-i="${i}">✕</button></div>`).join('');
 }
@@ -237,11 +268,21 @@ $('#opts').addEventListener('dragleave',e=>{const drop=e.target.closest('[data-d
 $('#opts').addEventListener('drop',e=>{const drop=e.target.closest('[data-drop]');if(!drop)return;e.preventDefault();drop.classList.remove('dragover');const file=e.dataTransfer.files[0];if(file)loadCandidateImage(file,+drop.dataset.drop);});
 $('#catform').addEventListener('submit',async e=>{
   e.preventDefault();
-  const options=draft.map((o,i)=>({id:'o'+Date.now().toString(36)+i,name:o.name.trim(),image:okImg(o.image)})).filter(o=>o.name);
+  const stamp=Date.now().toString(36);
+  const options=draft.map((o,i)=>({id:o.id||'o'+stamp+i,name:o.name.trim(),image:okImg(o.image)})).filter(o=>o.name);
   const title=$('#ct').value.trim();
   if(!title||options.length<2)return toast('Põe um título e pelo menos 2 candidatos.',true);
-  await saveCat({id:'c'+Date.now().toString(36),title,desc:$('#cd').value.trim(),by:me,secret:true,max:Math.max(1,parseInt($('#cm').value,10)||1),rep:$('#cr').checked,at:Date.now(),options});
-  e.target.reset();$('#cm').value=1;resetDraft();toast('Categoria criada em segredo! 🎄');setTab('vote');
+  if(editingId){
+    const c=cats.find(x=>x.id===editingId);
+    if(!c)return;
+    if(c.by!==me)return toast('Só o criador pode editar esta categoria.',true);
+    await saveCat({...c,title,desc:$('#cd').value.trim(),max:Math.max(1,parseInt($('#cm').value,10)||1),rep:$('#cr').checked,options});
+    cancelEdit();toast('Categoria atualizada!');
+  }else{
+    await saveCat({id:'c'+stamp,title,desc:$('#cd').value.trim(),by:me,secret:true,max:Math.max(1,parseInt($('#cm').value,10)||1),rep:$('#cr').checked,at:Date.now(),options});
+    cancelEdit();toast('Categoria criada em segredo! 🎄');
+  }
+  setTab('vote');
 });
 
 // ---------- Renderização ----------
@@ -261,7 +302,7 @@ function render(){
     list.map((o,p)=>`<div style="margin-top:12px"><div class="row sp"><span class="row"><b>${p===0&&o.n?'👑':(p+1)+'º'}</b><img class="av" style="width:36px;height:36px" src="${esc(img(o))}" alt=""><b>${esc(o.name)}</b></span><span class="mu">${o.n} voto(s) · ${o.pct}%</span></div><div class="bar"><i class="${p===0&&o.n?'l':''}" style="width:${o.pct}%"></i></div></div>`).join('')+`</div>`;
   }).join(''):'<div class="card mu">Nada para mostrar ainda.</div>';
 
-  $('#manage-list').innerHTML=cats.map(c=>`<div class="card row sp" style="padding:12px"><div><b>${esc(c.title)}</b><div class="mu">por @${esc(c.by)} · máx. ${c.max} voto(s) · ${c.options.length} candidatos · ${c.secret?'Em segredo':'Público'}</div></div>${c.by===me?`<div class="row"><button class="btn sm" data-a="secret" data-c="${esc(c.id)}">${c.secret?'🔓 Revelar':'🔒 Segredo'}</button><button class="btn sm" data-a="del" data-c="${esc(c.id)}">Excluir</button></div>`:'<span class="mu">Só o criador edita</span>'}</div>`).join('');
+  $('#manage-list').innerHTML=cats.map(c=>`<div class="card row sp" style="padding:12px"><div><b>${esc(c.title)}</b><div class="mu">por @${esc(c.by)} · máx. ${c.max} voto(s) · ${c.options.length} candidatos · ${c.secret?'Em segredo':'Público'}</div></div>${c.by===me?`<div class="row"><button class="btn sm" data-a="edit" data-c="${esc(c.id)}">Editar</button><button class="btn sm" data-a="secret" data-c="${esc(c.id)}">${c.secret?'🔓 Revelar':'🔒 Segredo'}</button><button class="btn sm" data-a="del" data-c="${esc(c.id)}">Excluir</button></div>`:'<span class="mu">Só o criador edita</span>'}</div>`).join('');
   if(!$('#pres').hidden)renderPres();
 }
 
@@ -290,6 +331,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset;
   ({authtab:()=>setMode(d.m),demo,logout,tab:()=>setTab(d.t),theme:()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';},
    vote:()=>vote(d.c,d.o),unvote:()=>unvote(d.c,d.o),secret:()=>secret(d.c),del:()=>del(d.c),
+   edit:()=>editCategory(d.c),canceledit:cancelEdit,
    addopt:()=>{draft.push({name:'',image:''});renderDraft();},rmopt:()=>{if(draft.length<=2)return toast('Mínimo de 2 candidatos.',true);draft.splice(+d.i,1);renderDraft();},
    pres:()=>popen(+d.i),pclose,pprev:()=>pgo(-1),pnext:()=>pgo(1),reveal,revall:revealAll,auto,reset:()=>{stopAuto();pn=0;renderPres();}}[d.a]||(()=>{}))();
 });
