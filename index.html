@@ -28,6 +28,12 @@ input[type=text],input[type=password],input[type=number]{width:100%;padding:10px
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--bd);padding:10px 16px}
 header.top>div{max-width:1000px;margin:auto}
 .opt{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--bd);border-radius:14px;margin-top:8px;background:var(--in)}
+.candidate-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.candidate-drop{position:relative;display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:82px;padding:12px;border:2px dashed var(--bd);border-radius:14px;background:var(--in);color:var(--mu);cursor:pointer;transition:border-color .15s,background .15s}
+.candidate-drop:hover,.candidate-drop.dragover{border-color:var(--g);background:#16a34a22}
+.candidate-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.candidate-drop-copy{display:flex;flex-direction:column;min-width:0;text-align:left}
+.candidate-drop-copy b{color:var(--tx);overflow-wrap:anywhere}
 .opt.me{border-color:var(--g);background:#16a34a22}
 .opt .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #facc1566;flex:none}
@@ -198,14 +204,37 @@ function rank(c){const total=c.votes.length;const list=c.options.map(o=>{const n
 // ---------- Criar categoria ----------
 function resetDraft(){draft=[{name:'',image:''},{name:'',image:''}];renderDraft();}
 function renderDraft(){
-  $('#opts').innerHTML=draft.map((o,i)=>`<div class="opt"><img class="av" src="${esc(img(o))}" alt=""><input type="text" data-i="${i}" data-f="name" value="${esc(o.name)}" placeholder="Candidato ${i+1}"><input type="text" data-i="${i}" data-f="url" value="${o.image.startsWith('https')?esc(o.image):''}" placeholder="URL da foto (opc.)"><label class="btn sm">📷<input type="file" accept="image/*" data-i="${i}" hidden></label><button type="button" class="btn sm" data-a="rmopt" data-i="${i}">✕</button></div>`).join('');
+  $('#opts').innerHTML=draft.map((o,i)=>`<div class="candidate-row"><label class="candidate-drop" data-drop="${i}"><img class="av" src="${esc(img(o))}" alt=""><span class="candidate-drop-copy">${o.name?`<b>${esc(o.name)}</b><span class="mu">Solta ou escolhe outra imagem</span>`:'Solta a imagem aqui ou clica para escolher'}</span><input type="file" accept="image/*" data-i="${i}"></label><button type="button" class="btn sm" data-a="rmopt" data-i="${i}">✕</button></div>`).join('');
 }
-$('#opts').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(t.dataset.f==='name')draft[i].name=t.value;if(t.dataset.f==='url')draft[i].image=t.value.trim();});
+function loadCandidateImage(file,i){
+  if(file.type&&!file.type.startsWith('image/'))return toast('Escolhe um ficheiro de imagem.',true);
+  const r=new FileReader();
+  r.onerror=()=>toast('Não foi possível ler esta imagem.',true);
+  r.onload=()=>{
+    if(typeof r.result!=='string')return toast('Não foi possível ler esta imagem.',true);
+    const im=new Image();
+    im.onerror=()=>toast('Não foi possível abrir esta imagem.',true);
+    im.onload=()=>{
+      const s=Math.min(1,160/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+      cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+      const ctx=cv.getContext('2d');
+      if(!ctx)return toast('Não foi possível processar esta imagem.',true);
+      ctx.drawImage(im,0,0,cv.width,cv.height);
+      draft[i].name=file.name.replace(/\.[^.]+$/,'').trim();
+      draft[i].image=cv.toDataURL('image/jpeg',.7);
+      renderDraft();
+    };
+    im.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
 $('#opts').addEventListener('change',e=>{
-  const t=e.target;if(t.type!=='file'||!t.files[0])return;const i=+t.dataset.i,r=new FileReader();
-  r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,160/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);draft[i].image=cv.toDataURL('image/jpeg',.7);renderDraft();};im.src=r.result;};
-  r.readAsDataURL(t.files[0]);
+  const t=e.target;if(t.type!=='file'||!t.files[0])return;loadCandidateImage(t.files[0],+t.dataset.i);
+  t.value='';
 });
+$('#opts').addEventListener('dragover',e=>{const drop=e.target.closest('[data-drop]');if(!drop)return;e.preventDefault();drop.classList.add('dragover');});
+$('#opts').addEventListener('dragleave',e=>{const drop=e.target.closest('[data-drop]');if(drop)drop.classList.remove('dragover');});
+$('#opts').addEventListener('drop',e=>{const drop=e.target.closest('[data-drop]');if(!drop)return;e.preventDefault();drop.classList.remove('dragover');const file=e.dataTransfer.files[0];if(file)loadCandidateImage(file,+drop.dataset.drop);});
 $('#catform').addEventListener('submit',async e=>{
   e.preventDefault();
   const options=draft.map((o,i)=>({id:'o'+Date.now().toString(36)+i,name:o.name.trim(),image:okImg(o.image)})).filter(o=>o.name);
